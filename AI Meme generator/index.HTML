@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Meme Generator</title>
+</head>
+<body>
+    <h1>AI Meme Generator</h1>
+    <form id="meme-form">
+        <label>Choose a template:</label>
+        <select name="meme_type" id="meme_type">
+            {% for t in templates %}
+            <option value="{{ t }}">{{ t }}</option>
+            {% endfor %}
+        </select>
+        <br>
+        <label>Top Text:</label>
+        <input type="text" id="top_text" name="top_text">
+        <br>
+        <label>Bottom Text:</label>
+        <input type="text" id="bottom_text" name="bottom_text">
+        <br>
+        <button type="button" onclick="generateCaption()">AI Caption</button>
+        <button type="submit">Create Meme</button>
+    </form>
+    <div id="result"></div>
+
+    <script>
+        function generateCaption() {
+            const meme_type = document.getElementById('meme_type').value;
+            fetch('/generate_caption', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ meme_type })
+            }).then(res => res.json()).then(data => {
+                document.getElementById('bottom_text').value = data.caption;
+            });
+        }
+
+        document.getElementById('meme-form').onsubmit = function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            fetch('/create_meme', {
+                method: 'POST',
+                body: formData
+            }).then(res => res.json()).then(data => {
+                document.getElementById('result').innerHTML =
+                    `<img src="${data.url}" style="max-width:300px;">`;
+            });
+        }
+    </script>
+</body>
+</html>
